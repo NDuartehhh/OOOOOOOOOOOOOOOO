@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>All‑in‑One AI • Chat</title>
+
+    <!--
+      Este documento HTML representa a interface de chat do projeto All‑in‑One AI.
+      Ele foi separado em arquivos distintos para HTML, CSS e JavaScript a fim de
+      facilitar a manutenção e a integração posterior com APIs e banco de dados.
+
+      Dependências carregadas via CDN:
+        • TailwindCSS para utilitários de layout e tipografia.
+        • Google Fonts (Inter) para tipografia consistente.
+        • GSAP e ScrollTrigger para animações suaves ao rolar.
+
+      O layout e as cores foram ajustados para replicar fielmente a imagem de
+      referência fornecida pelo usuário. Personalize os caminhos das imagens
+      substituindo os valores vazios em src="" e href="" quando necessário.
+    -->
+
+    <!-- TailwindCSS (utilitários) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              bg: '#0b0f17',
+              side: '#0a0d14',
+              brand: { DEFAULT: '#6366f1', 600: '#4f46e5' }
+            },
+            borderRadius: { xl: '16px', '2xl': '20px' },
+            boxShadow: { soft: '0 10px 30px rgba(0,0,0,.25)' }
+          }
+        }
+      }
+    </script>
+
+    <!-- Fontes do Google (Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome para ícones adicionais (plus, microfone, etc.) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="" crossorigin="anonymous">
+
+    <!-- Estilos personalizados -->
+    <link rel="stylesheet" href="style.css" />
+
+    <!-- GSAP e ScrollTrigger para animações -->
+    <script src="https://unpkg.com/gsap@3/dist/gsap.min.js"></script>
+    <script src="https://unpkg.com/gsap@3/dist/ScrollTrigger.min.js"></script>
+  </head>
+  <body>
+    <!-- Barra superior invisível que exibe “Privado” no canto superior direito -->
+    <!-- Ajuste: aumentamos a largura da sidebar para 256px -->
+    <header class="fixed top-0 right-0 left-[256px] hidden md:flex justify-end items-center pr-4 pt-2 pointer-events-none">
+      <span class="pointer-events-auto inline-flex items-center gap-2 text-[12px] text-white/70">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.4"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        Privado
+      </span>
+    </header>
+
+    <!-- Estrutura de duas colunas: sidebar e conteúdo -->
+    <div class="min-h-screen grid grid-cols-[256px_1fr]">
+      <!-- Sidebar -->
+      <aside class="hidden md:flex flex-col bg-side/95 backdrop-blur-sm border-r border-white/10 sticky top-0 h-screen">
+        <!-- Topo da sidebar: botões de menu e configurações -->
+        <div class="px-4 pt-3 pb-2 flex items-center justify-between">
+          <button class="icon-btn focus-ring" aria-label="Abrir menu">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+          </button>
+          <button class="icon-btn focus-ring" aria-label="Preferências">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="3.6" stroke="currentColor" stroke-width="1.4" />
+              <path d="M19.4 15a1.6 1.6 0 0 0 .32 1.76l.08.1a1.9 1.9 0 0 1-2.69 2.69l-.1-.08A1.6 1.6 0 0 0 15 19.4l-.1.04a1.6 1.6 0 0 0-1 1.46V21a2 2 0 0 1-4 0v-.1a1.6 1.6 0 0 0-1-1.46l-.1-.04a1.6 1.6 0 0 0-1.76-.32l-.1.08a1.9 1.9 0 0 1-2.69-2.69l.08-.1A1.6 1.6 0 0 0 4.6 17l-.04-.1a1.6 1.6 0 0 0-1.46-1H3a2 2 0 0 1 0-4h.1a1.6 1.6 0 0 0 1.46-1l.04-.1a1.6 1.6 0 0 0-.32-1.76l-.08-.1A1.9 1.9 0 0 1 4.89 4.1l.1.08A1.6 1.6 0 0 0 7 4.6l.1-.04a1.6 1.6 0 0 0 1-1.46V3a2 2 0 0 1 4 0v.1a1.6 1.6 0 0 0 1 1.46l.1.04a1.6 1.6 0 0 0 1.76.32l.1-.08A1.9 1.9 0 1 1 19.11 6l-.08.1A1.6 1.6 0 0 0 19.4 9l.04.1c.2.43.62.74 1.1.8H21a2 2 0 0 1 0 4h-.1a1.6 1.6 0 0 0-1.46 1l-.04.1Z" stroke="currentColor" stroke-width="1.2" opacity=".38" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Busca -->
+        <div class="px-3">
+          <label for="sidebar-search" class="sr-only">Buscar</label>
+          <div class="flex items-center gap-2 surface bd rounded-xl px-3 h-10">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" class="text-white/70" aria-hidden="true">
+              <path d="M21 21l-4.3-4.3M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+            <input id="sidebar-search" class="flex-1 bg-transparent text-white/90 placeholder-white/55 text-sm focus:outline-none" placeholder="Buscar Ctrl+K" />
+          </div>
+        </div>
+
+        <!-- Navegação e listas -->
+        <nav class="mt-4 px-2 text-sm thin-scroll overflow-y-auto">
+          <!-- Links principais -->
+          <ul class="space-y-1">
+            <li>
+              <a href="" class="flex items-center gap-3 px-3 py-2 rounded-xl bg-white/5 text-white">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" /></svg>
+                Bate‑papo
+              </a>
+            </li>
+            <li>
+              <a href="" class="flex items-center gap-3 px-3 py-2 rounded-xl text-white/85 hover:bg-white/5">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V7a3 3 0 1 0-6 0v4a3 3 0 0 0 3 3Z" stroke="currentColor" stroke-width="1.6" /><path d="M19 11a7 7 0 0 1-14 0M12 18v3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
+                Voz
+              </a>
+            </li>
+            <li>
+              <a href="" class="flex items-center gap-3 px-3 py-2 rounded-xl text-white/85 hover:bg-white/5">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6" /><rect x="13" y="13" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6" /><rect x="13" y="4" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6" opacity=".55" /><rect x="4" y="13" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6" opacity=".55" /></svg>
+                Imagine
+                <span class="ml-auto h-2 w-2 rounded-full bg-brand"></span>
+              </a>
+            </li>
+          </ul>
+
+          <!-- Módulos -->
+          <div class="mt-5 px-1 text-white/60 uppercase tracking-wide text-[11px]">Módulos</div>
+          <ul class="mt-2 space-y-1">
+            <li>
+              <a href="" class="flex items-center gap-3 px-3 py-2 rounded-xl text-white/85 hover:bg-white/5">
+                <!-- Ícone Imagem -->
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.6" />
+                  <path d="M5 16l4-5 4 5 6-7 4 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity=".6" />
+                </svg>
+                Imagem
+              </a>
+            </li>
+            <li>
+              <a href="" class="flex items-center gap-3 px-3 py-2 rounded-xl text-white/85 hover:bg-white/5">
+                <!-- Ícone Vídeo -->
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <rect x="3" y="4" width="14" height="14" rx="2" stroke="currentColor" stroke-width="1.6" />
+                  <path d="M10 9l5 3.5-5 3.5V9z" fill="currentColor" />
+                </svg>
+                Vídeo
+              </a>
+            </li>
+            <li>
+              <a href="" class="flex items-center gap-3 px-3 py-2 rounded-xl text-white/85 hover:bg-white/5">
+                <!-- Ícone Avatar -->
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle cx="12" cy="8" r="3" stroke="currentColor" stroke-width="1.6" />
+                  <path d="M6 18v-1a6 6 0 0 1 12 0v1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                </svg>
+                Avatar
+              </a>
+            </li>
+            <li>
+              <a href="" class="flex items-center gap-3 px-3 py-2 rounded-xl text-white/85 hover:bg-white/5">
+                <!-- Ícone Áudio &amp; Fala -->
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 14a3 3 0 0 0 3-3V7a3 3 0 1 0-6 0v4a3 3 0 0 0 3 3Z" stroke="currentColor" stroke-width="1.6" />
+                  <path d="M19 11a7 7 0 0 1-14 0M12 18v3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                </svg>
+                Áudio &amp; Fala
+              </a>
+            </li>
+            <li>
+              <a href="" class="flex items-center gap-3 px-3 py-2 rounded-xl text-white/85 hover:bg-white/5">
+                <!-- Ícone Marketing -->
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M4 10h4l7-4v12l-7-4H4v-4Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M15 9l5-3v12l-5-3V9Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                Marketing
+              </a>
+            </li>
+            <li>
+              <a href="" class="flex items-center gap-3 px-3 py-2 rounded-xl text-white/85 hover:bg-white/5">
+                <!-- Ícone Branding -->
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 3l2.5 6H21l-4.5 4 2.5 6-6-3-6 3 2.5-6L3 9h6L12 3Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                Branding
+              </a>
+            </li>
+          </ul>
+
+          <!-- Projetos -->
+          <div class="mt-5 px-1 text-white/60 uppercase tracking-wide text-[11px]">Projetos</div>
+          <ul class="mt-2 space-y-1">
+            <li><a href="" class="flex items-center gap-3 px-3 py-2 rounded-xl text-white/85 hover:bg-white/5"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>Novo projeto</a></li>
+            <li><a href="" class="flex items-center gap-3 px-3 py-2 rounded-xl text-white/85 hover:bg-white/5"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>Novo projeto</a></li>
+            <li><a href="" class="block px-3 py-2 rounded-xl text-white/60 hover:bg-white/5">Ver todos</a></li>
+          </ul>
+
+          <!-- Histórico -->
+          <div class="mt-5 px-1 text-white/60 uppercase tracking-wide text-[11px]">Histórico</div>
+          <ul class="mt-2 space-y-1">
+            <li class="px-3 py-1 text-[11px] text-white/50">October</li>
+            <li><a href="" class="block px-3 py-2 rounded-xl text-white/85 hover:bg-white/5">Últimas notícias: política, sa...</a></li>
+            <li><a href="" class="block px-3 py-2 rounded-xl text-white/85 hover:bg-white/5">Design de Páginas Marketin...</a></li>
+            <li><a href="" class="block px-3 py-2 rounded-xl text-white/85 hover:bg-white/5">React Native Web IMC Calcu...</a></li>
+            <li class="px-3 pt-2 text-[11px] text-white/50">September</li>
+            <li><a href="" class="block px-3 py-2 rounded-xl text-white/85 hover:bg-white/5">Documentação Corporativa...</a></li>
+            <li><a href="" class="block px-3 py-2 rounded-xl text-white/85 hover:bg-white/5">Grok: tarefas, projetos e su...</a></li>
+            <li><a href="" class="block px-3 py-2 rounded-xl text-white/85 hover:bg-white/5">React Native App Interface F...</a></li>
+            <li><a href="" class="block px-3 py-2 rounded-xl text-white/85 hover:bg-white/5">Análise Humana com Excel...</a></li>
+            <li><a href="" class="block px-3 py-2 rounded-xl text-white/85 hover:bg-white/5">Dominando Lógica JavaScript...</a></li>
+            <li><a href="" class="block px-3 py-2 rounded-xl text-white/85 hover:bg-white/5">Edição de imagem: análise e...</a></li>
+            <li><a href="" class="block px-3 py-2 rounded-xl text-white/85 hover:bg-white/5">Estruturando HTML para La...</a></li>
+            <li><a href="" class="block px-3 py-2 rounded-xl text-white/85 hover:bg-white/5">Ver todos</a></li>
+          </ul>
+
+          <!-- Rodapé da sidebar -->
+          <div class="mt-auto p-3 text-right text-[12px] text-white/60">Privado</div>
+        </nav>
+        <!-- Botão de alternância de tema (sol/lua) -->
+        <div class="px-3 pb-4 flex justify-center">
+          <button id="theme-toggle" class="theme-toggle focus-ring" aria-label="Alternar tema">
+            <!-- Ícone Sol -->
+            <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="3.3" stroke="currentColor" stroke-width="1.5" />
+              <path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+            <!-- Ícone Lua -->
+            <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 0 1 11.21 3a7 7 0 1 0 9.79 9.79Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span class="knob"></span>
+          </button>
+        </div>
+
+      </aside>
+
+      <!-- Conteúdo central -->
+      <!-- A área principal foi redesenhada para ocupar toda a largura da tela.
+           Usamos flex-col e espaçamentos generosos para aproximar o layout
+           do protótipo fornecido, retirando o contêiner limitado a 980px. -->
+      <main class="min-h-screen flex flex-col items-center justify-center px-10 py-12 relative">
+        <!-- Logotipo central -->
+        <div class="text-center mb-6 md:mb-8 fade-up select-none" role="img" aria-label="Logotipo do chat">
+          <div class="inline-flex items-center gap-3 justify-center">
+            <!-- Substituímos o ícone decorativo por uma imagem de logo real -->
+            <img src="AI.jpg" alt="Logo" class="h-12 w-12 md:h-14 md:w-14 rounded-xl" />
+            <!-- Atualizamos o nome da plataforma para All In One -->
+            <h1 class="text-[30px] sm:text-[36px] md:text-[42px] font-semibold tracking-tight">All In One</h1>
+          </div>
+        </div>
+
+        <!-- Thread de mensagens do chat (exibido acima do formulário) -->
+        <section id="chat-thread" class="mt-0 mb-8 space-y-4 hidden w-full max-w-[760px] mx-auto" aria-live="polite" aria-label="Mensagens do chat"></section>
+
+        <!-- Início do formulário de chat -->
+        <form id="chat-form" autocomplete="off" class="flex flex-col gap-8 hero-mockup w-full max-w-[760px] mx-auto">
+          <!-- Texto auxiliar para a pergunta -->
+          <p class="text-center text-[18px] sm:text-[20px] md:text-[22px] text-white/70 font-medium">O que você quer saber?</p>
+
+          <!-- Conjunto de busca e seleção de modo -->
+          <div class="query-wrapper w-full grid grid-cols-[minmax(0,1fr)_auto] gap-4">
+            <!-- Campo de busca com ícones internos -->
+            <div class="query-input flex items-center gap-4 px-6 h-16 rounded-full bg-[rgba(17,20,32,0.92)] border border-[rgba(255,255,255,0.08)]">
+              <i class="fa-solid fa-magnifying-glass text-[17px] text-white/60" aria-hidden="true"></i>
+              <input id="chat-input" class="flex-1 bg-transparent text-[16px] text-white placeholder-white/60 focus:outline-none" placeholder="Digite sua pergunta" aria-label="Digite sua pergunta" />
+              <!-- Botão para adicionar conteúdo (ex.: arquivos ou mídia) com menu suspenso -->
+              <div class="relative">
+                <button id="attach-btn" type="button" class="query-tool flex items-center justify-center h-10 w-10 rounded-full bg-[rgba(255,255,255,0.06)] text-white/80 hover:bg-[rgba(255,255,255,0.12)] focus-ring" aria-label="Adicionar conteúdo" aria-haspopup="true" aria-expanded="false">
+                  <i class="fa-solid fa-plus"></i>
+                </button>
+                <!-- Menu de anexos (carregar arquivos, conectar serviços etc.) -->
+                <div id="attach-menu" class="absolute left-0 mt-2 w-72 py-2 px-2 bg-[rgba(10,13,22,0.95)] border border-[rgba(255,255,255,0.08)] rounded-2xl shadow-lg hidden z-50">
+                  <ul class="space-y-1">
+                    <li>
+                      <button type="button" class="flex items-center gap-3 w-full px-3 py-2 rounded-lg text-white/85 hover:bg-[rgba(255,255,255,0.08)]" data-action="upload">
+                        <i class="fa-solid fa-upload"></i>
+                        <span class="text-[14px] font-medium">Carregar um arquivo</span>
+                      </button>
+                    </li>
+                    <li>
+                      <button type="button" class="flex items-center gap-3 w-full px-3 py-2 rounded-lg text-white/85 hover:bg-[rgba(255,255,255,0.08)]" data-action="add-text">
+                        <i class="fa-solid fa-file-lines"></i>
+                        <span class="text-[14px] font-medium">Adicionar conteúdo de texto</span>
+                      </button>
+                    </li>
+                    <li>
+                      <button type="button" class="flex items-center gap-3 w-full px-3 py-2 rounded-lg text-white/85 hover:bg-[rgba(255,255,255,0.08)]" data-action="google-drive">
+                        <i class="fa-brands fa-google-drive"></i>
+                        <span class="text-[14px] font-medium">Conecte o Google Drive</span>
+                      </button>
+                    </li>
+                    <li>
+                      <button type="button" class="flex items-center gap-3 w-full px-3 py-2 rounded-lg text-white/85 hover:bg-[rgba(255,255,255,0.08)]" data-action="onedrive">
+                        <i class="fa-solid fa-cloud"></i>
+                        <span class="text-[14px] font-medium">Conectar Microsoft OneDrive</span>
+                      </button>
+                    </li>
+                    <li>
+                      <button type="button" class="flex items-center gap-3 w-full px-3 py-2 rounded-lg text-white/85 hover:bg-[rgba(255,255,255,0.08)]" data-action="recents">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                        <span class="text-[14px] font-medium">Recentes</span>
+                      </button>
+                    </li>
+                    <li>
+                      <button type="button" class="flex items-center gap-3 w-full px-3 py-2 rounded-lg text-white/85 hover:bg-[rgba(255,255,255,0.08)]" data-action="projects">
+                        <i class="fa-solid fa-folder-open"></i>
+                        <span class="text-[14px] font-medium">Projetos</span>
+                      </button>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+              <!-- Botão de microfone -->
+              <button type="button" class="query-mic flex items-center justify-center h-10 w-10 rounded-full bg-[rgba(255,255,255,0.06)] text-white/80 hover:bg-[rgba(255,255,255,0.12)] focus-ring" aria-label="Gravar voz">
+                <i class="fa-solid fa-microphone"></i>
+              </button>
+            </div>
+            <!-- Seleção de modo -->
+            <!--
+              A partir daqui, o botão de modo é embrulhado em uma div
+              com posição relative para ancorar o menu suspenso. O
+              menu (id="mode-menu") contém as opções de modo e é
+              ocultado por padrão usando a classe `hidden`. Quando o
+              usuário clicar no botão, o menu é mostrado. Para
+              adicionar ou remover opções, edite os botões dentro do
+              menu. Cada botão possui um data-mode e data-label
+              utilizado pelo script para atualizar o rótulo visível.
+            -->
+            <div class="relative">
+              <button id="mode-btn" type="button" class="query-mode flex items-center justify-center gap-3 px-6 h-16 rounded-full border border-[rgba(255,255,255,0.12)] bg-[rgba(18,22,34,0.9)] text-[15px] text-white/80 hover:border-[rgba(255,255,255,0.2)] hover:text-white focus-ring" aria-haspopup="true" aria-expanded="false">
+                <span>Rápido</span>
+                <i class="fa-solid fa-chevron-down text-[14px]"></i>
+              </button>
+              <!-- Menu de seleção de modo -->
+              <div id="mode-menu" class="absolute right-0 mt-2 w-64 py-3 px-2 bg-[rgba(10,13,22,0.95)] border border-[rgba(255,255,255,0.08)] rounded-2xl shadow-lg hidden z-50">
+                <ul class="space-y-1">
+                  <!-- Opção Automático -->
+                  <li>
+                    <button type="button" class="flex items-center justify-between w-full px-3 py-2 rounded-lg text-white/85 hover:bg-[rgba(255,255,255,0.08)]" data-mode="automatic" data-label="Automático">
+                      <span class="flex items-center gap-3">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        <div class="text-left">
+                          <span class="block text-[14px] font-medium">Automático</span>
+                          <span class="block text-[11px] text-white/60">Escolhe entre Rápido ou Especialista</span>
+                        </div>
+                      </span>
+                      <i class="fa-solid fa-check hidden text-brand" aria-hidden="true"></i>
+                    </button>
+                  </li>
+                  <!-- Opção Rápido -->
+                  <li>
+                    <button type="button" class="flex items-center justify-between w-full px-3 py-2 rounded-lg text-white/85 hover:bg-[rgba(255,255,255,0.08)]" data-mode="fast" data-label="Rápido">
+                      <span class="flex items-center gap-3">
+                        <i class="fa-solid fa-bolt"></i>
+                        <div class="text-left">
+                          <span class="block text-[14px] font-medium">Rápido</span>
+                          <span class="block text-[11px] text-white/60">Respostas rápidas</span>
+                        </div>
+                      </span>
+                      <i class="fa-solid fa-check hidden text-brand" aria-hidden="true"></i>
+                    </button>
+                  </li>
+                  <!-- Opção Especialista -->
+                  <li>
+                    <button type="button" class="flex items-center justify-between w-full px-3 py-2 rounded-lg text-white/85 hover:bg-[rgba(255,255,255,0.08)]" data-mode="expert" data-label="Especialista">
+                      <span class="flex items-center gap-3">
+                        <i class="fa-solid fa-brain"></i>
+                        <div class="text-left">
+                          <span class="block text-[14px] font-medium">Especialista</span>
+                          <span class="block text-[11px] text-white/60">Pensa com mais profundidade</span>
+                        </div>
+                      </span>
+                      <i class="fa-solid fa-check hidden text-brand" aria-hidden="true"></i>
+                    </button>
+                  </li>
+                  <!-- Opção Grok 4 Fast -->
+                  <li>
+                    <button type="button" class="flex items-center justify-between w-full px-3 py-2 rounded-lg text-white/85 hover:bg-[rgba(255,255,255,0.08)]" data-mode="grokfast" data-label="Grok 4 Fast">
+                      <span class="flex items-center gap-3">
+                        <i class="fa-solid fa-gauge-high"></i>
+                        <div class="text-left">
+                          <span class="block text-[14px] font-medium">Grok 4 Fast</span>
+                          <span class="block text-[11px] text-white/60">Beta</span>
+                        </div>
+                      </span>
+                      <i class="fa-solid fa-check hidden text-brand" aria-hidden="true"></i>
+                    </button>
+                  </li>
+                </ul>
+                <!-- Ações adicionais -->
+                <div class="mt-2 pt-2 border-t border-[rgba(255,255,255,0.08)] space-y-1">
+                  <!-- SuperGrok -->
+                  <button type="button" class="flex items-center justify-between w-full px-3 py-2 rounded-lg text-white/85 hover:bg-[rgba(255,255,255,0.08)]" data-mode="super">
+                    <span class="flex items-center gap-3">
+                      <i class="fa-solid fa-star"></i>
+                      <div class="text-left">
+                        <span class="block text-[14px] font-medium">SuperGrok</span>
+                        <span class="block text-[11px] text-white/60">Desbloquear recursos estendidos</span>
+                      </div>
+                    </span>
+                    <span class="text-[12px] text-brand font-semibold">Atualizar</span>
+                  </button>
+                  <!-- Instruções personalizadas -->
+                  <button type="button" class="flex items-center justify-between w-full px-3 py-2 rounded-lg text-white/85 hover:bg-[rgba(255,255,255,0.08)]" data-mode="custom">
+                    <span class="flex items-center gap-3">
+                      <i class="fa-solid fa-pencil"></i>
+                      <div class="text-left">
+                        <span class="block text-[14px] font-medium">Instruções personalizadas</span>
+                        <span class="block text-[11px] text-white/60">Defina respostas sob medida</span>
+                      </div>
+                    </span>
+                    <span class="text-[12px] text-brand font-semibold">Personalizar</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ações rápidas sugeridas -->
+          <div class="quick-actions flex flex-nowrap justify-center gap-4 mt-6 overflow-x-auto">
+            <button class="action-chip flex items-center gap-3 px-5 h-14 rounded-full border border-[rgba(255,255,255,0.1)] bg-[rgba(16,18,28,0.92)] text-white/90 hover:border-[rgba(255,255,255,0.2)] focus-ring" aria-label="Pesquisa profunda">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <span>DeepSearch</span>
+            </button>
+            <button class="action-chip flex items-center gap-3 px-5 h-14 rounded-full border border-[rgba(255,255,255,0.1)] bg-[rgba(16,18,28,0.92)] text-white/90 hover:border-[rgba(255,255,255,0.2)] focus-ring" aria-label="Criar imagem">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+              <span>Create Image</span>
+            </button>
+            <button class="action-chip flex items-center gap-3 px-5 h-14 rounded-full border border-[rgba(255,255,255,0.1)] bg-[rgba(16,18,28,0.92)] text-white/90 hover:border-[rgba(255,255,255,0.2)] focus-ring" aria-label="Últimas notícias">
+              <i class="fa-solid fa-newspaper"></i>
+              <span>Notícias mais recentes</span>
+            </button>
+            <button class="action-chip flex items-center gap-3 px-5 h-14 rounded-full border border-[rgba(255,255,255,0.1)] bg-[rgba(16,18,28,0.92)] text-white/90 hover:border-[rgba(255,255,255,0.2)] focus-ring" aria-label="Resposta por voz">
+              <i class="fa-solid fa-waveform-lines"></i>
+              <span>Voz</span>
+            </button>
+          </div>
+
+          <!-- Cartão promocional interno -->
+          <!-- Para adicionar um vídeo de fundo, substitua CAMINHO_DO_VIDEO.mp4 pelo nome/URL do seu arquivo de vídeo -->
+          <div class="promo-card relative flex flex-col md:flex-row items-center justify-between gap-6 p-6 rounded-2xl border border-[rgba(255,255,255,0.12)] bg-gradient-to-br from-[rgba(73,101,255,0.35)] to-[rgba(20,25,40,0.92)] overflow-hidden max-w-[760px] mx-auto">
+            <!-- Vídeo de fundo do banner -->
+            <!-- O caminho do vídeo foi configurado para "vídeo.mp4". Substitua-o caso deseje outro arquivo. -->
+            <video class="absolute inset-0 w-full h-full object-cover rounded-2xl" src="vídeo.mp4" autoplay loop muted playsinline></video>
+            <!-- Conteúdo do banner (textos) -->
+            <div class="promo-content relative z-10 max-w-md">
+              <div class="promo-badge inline-flex items-center px-4 py-1.5 rounded-full bg-[rgba(12,14,22,0.45)] text-xs uppercase tracking-wider mb-2">SuperGrok</div>
+              <h3 class="text-lg md:text-xl font-semibold mb-2">Desbloqueie recursos avançados</h3>
+              <p class="text-sm text-[rgba(243,245,255,0.82)] leading-relaxed">Descubra respostas mais rápidas e profundas com o plano Pro.</p>
+            </div>
+            <!-- Botão de ação -->
+            <button id="open-plans" class="promo-action relative z-10 px-6 py-3 rounded-full bg-white text-[#10131e] font-semibold shadow focus-ring open-plans">Atualizar</button>
+          </div>
+
+        </form>
+
+      </main>
+    </div>
+
+    <!-- Banner inferior direito -->
+    <div class="fixed right-4 bottom-4 bg-white/10 backdrop-blur-md bd rounded-2xl px-4 py-3 hidden md:flex items-center gap-3 shadow-soft">
+      <div class="text-left">
+        <div class="text-white/90 text-sm font-medium">SuperGrok</div>
+        <div class="text-white/60 text-[12px] leading-tight">Desbloquear recursos estendidos</div>
+      </div>
+      <a href="" class="btn h-9 px-3 open-plans">Atualizar</a>
+    </div>
+
+    <!-- Scripts personalizados -->
+    <script src="script.js"></script>
+
+    <!-- Modal de Planos: individual e empresarial -->
+    <!--
+      Este modal é exibido quando o usuário clica no botão "Atualizar". Ele ocupa
+      toda a tela com um fundo escurecido e exibe as opções de plano para
+      indivíduos e empresas, usando a mesma paleta de cores azul do projeto.
+      O conteúdo é dividido em duas seções: Individual (SuperGrok) e
+      Empresas (Grok Business). A navegação entre elas é feita através de
+      botões na parte superior do modal.
+    -->
+    <div id="plans-modal" class="fixed inset-0 z-50 hidden">
+      <!-- Fundo escurecido com leve desfoque -->
+      <div class="absolute inset-0 bg-[rgba(5,7,12,0.97)] backdrop-blur-sm"></div>
+      <!-- Conteúdo central do modal -->
+      <div class="relative z-10 w-full max-w-6xl mx-auto px-4 py-10 sm:px-6 md:py-12 lg:px-8 flex flex-col">
+        <!-- Botão de fechar -->
+        <button id="plans-close" class="absolute top-6 right-6 text-white/70 hover:text-white text-2xl">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+        <!-- Cabeçalho comum (título e subtítulo) -->
+        <div id="plans-header" class="text-center mb-8">
+          <h2 id="plans-title" class="text-3xl sm:text-4xl md:text-5xl font-semibold text-white">SuperGrok</h2>
+          <p id="plans-subtitle" class="mt-2 text-sm sm:text-base md:text-lg text-white/70">
+            Apresentando o Grok 4<br />O modelo de IA mais poderoso
+          </p>
+          <!-- Navegação entre Individual e Empresas -->
+          <div class="flex justify-center gap-3 mt-4">
+            <button id="tab-individual" class="px-5 py-2 rounded-full text-sm font-semibold border border-white/20 text-white bg-white/10">Individual</button>
+            <button id="tab-business" class="px-5 py-2 rounded-full text-sm font-semibold border border-white/20 text-white/70 hover:text-white">Empresas</button>
+          </div>
+        </div>
+        <!-- Conteúdo Individual (SuperGrok) -->
+        <div id="plans-individual" class="">
+          <div class="grid gap-6 sm:grid-cols-1 md:grid-cols-3">
+            <!-- Plano Básico (Free) -->
+            <div class="bg-[rgba(14,17,26,0.95)] rounded-2xl border border-[rgba(255,255,255,0.08)] p-6 flex flex-col">
+              <div class="text-sm uppercase mb-2 text-white/60">Básico</div>
+              <h3 class="text-3xl font-bold text-white mb-1">Free</h3>
+              <span class="inline-block px-4 py-1 rounded-full border border-white/20 text-white/70 text-xs uppercase mb-4">Plano atual</span>
+              <ul class="space-y-3 mb-4 text-sm text-white/75">
+                <li class="flex items-start gap-3"><i class="fa-solid fa-gauge-high text-brand"></i><span>Acesso limitado ao Grok 3</span></li>
+                <li class="flex items-start gap-3"><i class="fa-solid fa-hourglass-half text-brand"></i><span>Memória de contexto limitada</span></li>
+                <li class="flex items-start gap-3"><i class="fa-solid fa-image text-brand"></i><span>Modelo de imagens Aurora</span></li>
+                <li class="flex items-start gap-3"><i class="fa-solid fa-microphone-lines text-brand"></i><span>Acesso à Voz</span></li>
+                <li class="flex items-start gap-3"><i class="fa-solid fa-diagram-project text-brand"></i><span>Projetos</span></li>
+                <li class="flex items-start gap-3"><i class="fa-solid fa-list-check text-brand"></i><span>Tarefas</span></li>
+              </ul>
+            </div>
+            <!-- Plano SuperGrok -->
+            <div class="relative bg-[rgba(14,17,26,0.95)] rounded-2xl border border-[rgba(255,255,255,0.08)] p-6 flex flex-col">
+              <!-- Badge Populares -->
+              <span class="absolute top-4 right-4 text-xs uppercase px-2 py-1 rounded-full border border-[rgba(255,255,255,0.2)] text-white/70">Populares</span>
+              <div class="text-sm uppercase mb-2 text-white/60">SuperGrok</div>
+              <h3 class="text-3xl font-bold text-white mb-1">$ 30,00</h3>
+              <span class="text-white/60 text-sm mb-4">/mês</span>
+              <button class="w-full mb-4 py-3 rounded-full bg-white text-[#10131e] font-semibold hover:opacity-90">Atualize para o SuperGrok</button>
+              <ul class="space-y-3 text-sm text-white/75">
+                <li class="flex items-start gap-3"><i class="fa-solid fa-arrow-up-right-from-square text-brand"></i><span>Maior acesso ao Grok 4</span><span class="block text-xs text-white/50">Substitui Think e Deepsearch</span></li>
+                <li class="flex items-start gap-3"><i class="fa-solid fa-square-plus text-brand"></i><span>Maior acesso ao Grok 3</span></li>
+                <li class="flex items-start gap-3"><i class="fa-solid fa-memory text-brand"></i><span>Memória estendida 128.000 tokens</span></li>
+                <li class="flex items-start gap-3"><i class="fa-solid fa-microphone-lines text-brand"></i><span>Acesso prioritário à voz</span></li>
+                <li class="flex items-start gap-3"><i class="fa-solid fa-image text-brand"></i><span>Modelo de imagens Imagine</span></li>
+                <li class="flex items-start gap-3"><i class="fa-solid fa-user-group text-brand"></i><span>Companheiros Ani e Valentine</span></li>
+                <li class="flex items-start gap-3"><i class="fa-solid fa-check-circle text-brand"></i><span>Tudo no Básico</span></li>
+              </ul>
+            </div>
+            <!-- Plano SuperGrok Heavy -->
+            <div class="bg-[rgba(14,17,26,0.95)] rounded-2xl border border-[rgba(255,255,255,0.08)] p-6 flex flex-col">
+              <div class="text-sm uppercase mb-2 text-white/60">SuperGrok Heavy</div>
+              <h3 class="text-3xl font-bold text-white mb-1">$ 300,00</h3>
+              <span class="text-white/60 text-sm mb-4">/mês</span>
+              <button class="w-full mb-4 py-3 rounded-full bg-white text-[#10131e] font-semibold hover:opacity-90">Atualizar para Heavy</button>
+              <ul class="space-y-3 text-sm text-white/75">
+                <li class="flex items-start gap-3"><i class="fa-solid fa-star text-brand"></i><span>Prévia exclusiva de Grok 4 Heavy</span></li>
+                <li class="flex items-start gap-3"><i class="fa-solid fa-arrow-up-right-from-square text-brand"></i><span>Maior acesso ao Grok 4</span></li>
+                <li class="flex items-start gap-3"><i class="fa-solid fa-infinity text-brand"></i><span>Acesso ilimitado ao Grok 3</span></li>
+                <li class="flex items-start gap-3"><i class="fa-solid fa-memory text-brand"></i><span>Maior memória 256.000 tokens</span></li>
+                <li class="flex items-start gap-3"><i class="fa-solid fa-flask text-brand"></i><span>Acesso antecipado a novos recursos</span></li>
+                <li class="flex items-start gap-3"><i class="fa-solid fa-check-circle text-brand"></i><span>Tudo do SuperGrok</span></li>
+              </ul>
+            </div>
+          </div>
+          <!-- Cobrança anual -->
+          <div class="mt-8 flex items-center justify-center gap-4">
+            <span class="text-white/70 text-sm">Economize com cobrança anual</span>
+            <!-- Switch simples -->
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input type="checkbox" id="toggle-annual" class="sr-only peer" />
+              <div class="w-12 h-6 bg-[rgba(255,255,255,0.2)] rounded-full peer-focus:outline-none peer-checked:bg-brand relative">
+                <span class="absolute left-0.5 top-0.5 h-5 w-5 bg-white rounded-full transition-transform peer-checked:translate-x-6"></span>
+              </div>
+            </label>
+          </div>
+        </div>
+        <!-- Conteúdo Empresas (Grok Business) -->
+        <div id="plans-business" class="hidden">
+          <div class="text-center mb-8">
+            <h2 class="text-3xl sm:text-4xl md:text-5xl font-semibold text-white">Grok Business</h2>
+            <p class="mt-2 text-sm sm:text-base md:text-lg text-white/70">Desperte o gênio coletivo<br />Amplie a inteligência por toda a sua organização</p>
+          </div>
+          <div class="grid gap-6 sm:grid-cols-1 md:grid-cols-2 justify-center">
+            <!-- Grok Business Plan -->
+            <div class="bg-[rgba(14,17,26,0.95)] rounded-2xl border border-[rgba(255,255,255,0.08)] p-6 flex flex-col">
+              <div class="text-sm uppercase mb-2 text-white/60">Grok Business</div>
+              <h3 class="text-3xl font-bold text-white mb-1">$ 30,00</h3>
+              <span class="text-white/60 text-sm mb-4">/assento</span>
+              <button class="w-full mb-4 py-3 rounded-full bg-white text-[#10131e] font-semibold hover:opacity-90">Criar uma equipe</button>
+              <ul class="space-y-3 text-sm text-white/75">
+                <li class="flex items-start gap-3"><i class="fa-solid fa-check-circle text-brand"></i><span>Tudo do SuperGrok</span></li>
+                <li class="flex items-start gap-3"><i class="fa-solid fa-user-group text-brand"></i><span>Compartilhamento e colaboração</span></li>
+                <li class="flex items-start gap-3"><i class="fa-solid fa-file-invoice text-brand"></i><span>Cobrança e faturas centralizadas</span></li>
+                <li class="flex items-start gap-3"><i class="fa-solid fa-users-gear text-brand"></i><span>Equipe avançada + gerenciamento de assentos</span></li>
+                <li class="flex items-start gap-3"><i class="fa-solid fa-chart-line text-brand"></i><span>Relatório e análise do usuário</span></li>
+                <li class="flex items-start gap-3"><i class="fa-solid fa-shield-check text-brand"></i><span>Verificação de domínio</span></li>
+                <li class="flex items-start gap-3"><i class="fa-solid fa-user-shield text-brand"></i><span>Excluído do treinamento por padrão</span></li>
+                <li class="flex items-start gap-3"><i class="fa-solid fa-circle-plus text-brand"></i><span>Mais</span></li>
+              </ul>
+            </div>
+            <!-- Empresarial Plan -->
+            <div class="bg-[rgba(14,17,26,0.95)] rounded-2xl border border-[rgba(255,255,255,0.08)] p-6 flex flex-col">
+              <div class="text-sm uppercase mb-2 text-white/60">Empresarial</div>
+              <h3 class="text-3xl font-bold text-white mb-1">Let's Talk</h3>
+              <button class="w-full mb-4 py-3 rounded-full bg-white text-[#10131e] font-semibold hover:opacity-90">Entre em contato</button>
+              <ul class="space-y-3 text-sm text-white/75">
+                <li class="flex items-start gap-3"><i class="fa-solid fa-user-plus text-brand"></i><span>Usuários ilimitados</span></li>
+                <li class="flex items-start gap-3"><i class="fa-solid fa-key text-brand"></i><span>Logon único (SSO)</span></li>
+                <li class="flex items-start gap-3"><i class="fa-solid fa-arrows-rotate text-brand"></i><span>Sincronização de diretório (SCIM)</span></li>
+                <li class="flex items-start gap-3"><i class="fa-solid fa-user-shield text-brand"></i><span>Controle de acesso baseado em funções</span></li>
+                <li class="flex items-start gap-3"><i class="fa-solid fa-database text-brand"></i><span>Retenção de dados personalizados</span></li>
+                <li class="flex items-start gap-3"><i class="fa-solid fa-network-wired text-brand"></i><span>Estruturas organizacionais flexíveis</span></li>
+                <li class="flex items-start gap-3"><i class="fa-solid fa-headset text-brand"></i><span>Integração dedicada e suporte</span></li>
+                <li class="flex items-start gap-3"><i class="fa-solid fa-circle-plus text-brand"></i><span>Mais</span></li>
+              </ul>
+            </div>
+          </div>
+          <!-- Cobrança anual (aparecerá para empresas também para consistência) -->
+          <div class="mt-8 flex items-center justify-center gap-4">
+            <span class="text-white/70 text-sm">Economize com cobrança anual</span>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input type="checkbox" id="toggle-annual-bus" class="sr-only peer" />
+              <div class="w-12 h-6 bg-[rgba(255,255,255,0.2)] rounded-full peer-focus:outline-none peer-checked:bg-brand relative">
+                <span class="absolute left-0.5 top-0.5 h-5 w-5 bg-white rounded-full transition-transform peer-checked:translate-x-6"></span>
+              </div>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

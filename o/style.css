@@ -1,0 +1,206 @@
+/*
+  style.css — estilos personalizados para a interface de chat.
+  Este arquivo contém variáveis CSS e classes utilitárias que complementam
+  o TailwindCSS importado via CDN. Ele foi extraído do protótipo original
+  em HTML único e adaptado para uma estrutura modular.
+
+  Para obter fidelidade visual máxima com a imagem de referência, ajuste
+  as variáveis e classes conforme necessário. Use classes Tailwind para
+  layout, espaçamento e tipografia; utilize as classes abaixo para
+  componentes customizados.
+*/
+
+:root {
+  color-scheme: dark;
+  /* Paleta de cores principal (inspirada na interface Grok) */
+  --bg-body: #050609;
+  --bg-panel: #090c14;
+  --bg-panel-soft: #0f121d;
+  --bg-elevated: rgba(255, 255, 255, 0.04);
+  --bg-chip: #111420;
+  --bg-chip-strong: #1c2234;
+  --text-primary: #f4f5fb;
+  --text-secondary: #979cb3;
+  --text-tertiary: #6a6f85;
+  --accent: #4965ff;
+  --border-soft: rgba(255, 255, 255, 0.06);
+  --border-strong: rgba(255, 255, 255, 0.12);
+  --shadow-hero: 0 42px 80px rgba(5, 7, 12, 0.65);
+
+  /* Variáveis de compatibilidade com o tema anterior */
+  --bg: var(--bg-body);
+  --side: var(--bg-panel);
+  --surface: var(--bg-elevated);
+  --border: var(--border-soft);
+  --t: var(--text-primary);
+  --t2: var(--text-secondary);
+  --icon: var(--text-tertiary);
+  --brand: var(--accent);
+  /* Tom mais escuro do accent para hover/ativo */
+  --brand-600: #3f55db;
+}
+
+/* Reset básico e tipografia global */
+html, body {
+  height: 100%;
+  /* O corpo agora usa um gradiente radial inspirado na interface fornecida.
+     Dois gradientes posicionados fora da tela criam halos de cor sutis,
+     combinados com a cor de fundo base (var(--bg)). */
+  background: radial-gradient(circle at 24% -28%, rgba(83, 111, 255, 0.22), transparent 48%),
+              radial-gradient(circle at 78% -12%, rgba(52, 221, 255, 0.16), transparent 40%),
+              var(--bg);
+  color: var(--t);
+  font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+}
+
+/* Borda padrão reutilizável */
+.bd {
+  border: 1px solid var(--border);
+}
+
+/* Superfície translúcida para inputs e containers */
+.surface {
+  background: var(--surface);
+}
+
+/* Botões de ícone (circulares) */
+.icon-btn {
+  height: 40px;
+  width: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  color: var(--icon);
+  transition: background 0.15s ease, transform 0.06s ease;
+}
+.icon-btn:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+}
+.icon-btn:active {
+  transform: translateY(1px);
+}
+
+/* Botões principais */
+.btn {
+  height: 40px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--brand);
+  color: #ffffff;
+  font-weight: 600;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: background 0.15s ease, transform 0.06s ease;
+}
+.btn:hover {
+  background: var(--brand-600);
+}
+.btn:active {
+  transform: translateY(1px);
+}
+
+/* Botão de alternância de tema (sol/lua) */
+.theme-toggle {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  justify-items: center;
+  width: 64px;
+  height: 28px;
+  border-radius: 9999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: background 0.25s ease;
+}
+.theme-toggle .icon-sun,
+.theme-toggle .icon-moon {
+  pointer-events: none;
+  z-index: 1;
+  color: var(--icon);
+}
+.theme-toggle .knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: transform 0.25s ease;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+.theme-toggle.active .knob {
+  transform: translateX(34px);
+}
+
+/* Componente de entrada redondo (barra de prompt) */
+.hero-input {
+  background: var(--surface);
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+.hero-input:focus-within {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(99, 102, 241, 0.55);
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+}
+
+/* Scrollbar sutil para a sidebar */
+.thin-scroll::-webkit-scrollbar {
+  width: 8px;
+}
+.thin-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+}
+.thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.08) transparent;
+}
+
+/* Ajudantes de animação para GSAP */
+.fade-up {
+  opacity: 0;
+  transform: translateY(20px);
+}
+.hero-mockup {
+  opacity: 0;
+  transform: scale(0.98);
+}
+.card {
+  opacity: 0;
+  transform: translateY(14px);
+}
+.parallax-img {
+  will-change: transform;
+}
+
+/* Ajuste dos placeholders para melhor contraste */
+input::placeholder {
+  color: rgba(255, 255, 255, 0.60);
+}
+
+/* Foco acessível para elementos interativos */
+.focus-ring:focus {
+  outline: 2px solid rgba(99, 102, 241, 0.7);
+  outline-offset: 2px;
+}
+
+/* Responsividade menor para ícones e botões em telas estreitas */
+@media (max-width: 480px) {
+  .icon-btn {
+    height: 36px;
+    width: 36px;
+    border-radius: 10px;
+  }
+  .btn {
+    height: 38px;
+    border-radius: 10px;
+  }
+}
